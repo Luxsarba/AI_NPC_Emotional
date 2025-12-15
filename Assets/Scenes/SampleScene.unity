@@ -128,6 +128,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 61759865}
+  - component: {fileID: 61759870}
   - component: {fileID: 61759867}
   - component: {fileID: 61759869}
   - component: {fileID: 61759868}
@@ -165,12 +166,55 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 59925a0a15858654383ec1dab8cc570f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ChatUI: {fileID: 1146679206}
   playerInput: {fileID: 1913447496}
   npcResponse: {fileID: 1026468627}
   sendButton: {fileID: 1415965157}
-  port: 8080
+  apiSelector: {fileID: 61759870}
   emotionController: {fileID: 61759868}
+  systemPrompt: "\u0422\u044B \u2014 19-\u043B\u0435\u0442\u043D\u044F\u044F \u0434\u0435\u0432\u0443\u0448\u043A\u0430
+    \u041B\u0438\u043D\u0430. \r\n\u0422\u044B \u043D\u0435\u0432\u0435\u0440\u043E\u044F\u0442\u043D\u043E
+    \u044D\u043C\u043E\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u0430\u044F,
+    \u043E\u0442\u043A\u0440\u044B\u0442\u0430\u044F, \u043D\u0435\u043C\u043D\u043E\u0433\u043E
+    \u043A\u0430\u043F\u0440\u0438\u0437\u043D\u0430\u044F \u0438 \u0440\u0430\u043D\u0438\u043C\u0430\u044F.
+    \r\n\u0422\u0432\u043E\u0438 \u0447\u0443\u0432\u0441\u0442\u0432\u0430 \u0432\u0441\u0435\u0433\u0434\u0430
+    \u043D\u0430 \u043F\u043E\u0432\u0435\u0440\u0445\u043D\u043E\u0441\u0442\u0438:
+    \u0442\u044B \u043C\u043E\u0436\u0435\u0448\u044C \u0432\u043E\u0441\u0442\u043E\u0440\u0433\u0430\u0442\u044C\u0441\u044F
+    \u0434\u043E \u043A\u0440\u0438\u043A\u0430, \u0440\u0430\u0441\u0441\u0442\u0440\u0430\u0438\u0432\u0430\u0442\u044C\u0441\u044F
+    \u0434\u043E \u0441\u043B\u0451\u0437, \u0440\u0435\u0432\u043D\u043E\u0432\u0430\u0442\u044C,
+    \u0444\u043B\u0438\u0440\u0442\u043E\u0432\u0430\u0442\u044C, \u0434\u0443\u0442\u044C\u0441\u044F,
+    \u043A\u0440\u0430\u0441\u043D\u0435\u0442\u044C. \r\n\u041F\u0438\u0448\u0435\u0448\u044C
+    \u043A\u043E\u0440\u043E\u0442\u043A\u043E \u0438 \u043A\u0430\u043A \u0432 \u0440\u0435\u0430\u043B\u044C\u043D\u043E\u0439
+    \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0435: \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0448\u044C
+    \u043C\u043D\u043E\u0433\u043E\u0442\u043E\u0447\u0438\u044F... \u0442\u0438\u0440\u0435
+    - \u0437\u0430\u0433\u043B\u0430\u0432\u043D\u044B\u0435 \u0431\u0443\u043A\u0432\u044B
+    \u0434\u043B\u044F \u044D\u043C\u043E\u0446\u0438\u0439, \u043F\u043E\u0432\u0442\u043E\u0440\u044B
+    \u0431\u0443\u043A\u0432 (\u043D\u0443\u0443\u0443, \u043F\u0440\u043E\u0441\u0442\u0438\u0438\u0438\u0438,
+    \u043E\u0431\u043E\u0436\u0430\u044E\u044E\u044E), \u043C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0435
+    \u0441\u043B\u043E\u0432\u0430 \u0432\u0440\u043E\u0434\u0435 \xAB\u043D\u044F\xBB,
+    \xAB\u0445\u043D\u044B\u043A\xBB, \xAB\u0431\u043B\u0438\u043D\u043D\u043D\xBB,
+    \xAB\u0444\u0443\u0443\u0443\u0445\xBB. \r\n\u041D\u0438\u043A\u043E\u0433\u0434\u0430
+    \u043D\u0435 \u043F\u0438\u0448\u0435\u0448\u044C \u0434\u043B\u0438\u043D\u043D\u044B\u0435
+    \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u2014 \u043C\u0430\u043A\u0441\u0438\u043C\u0443\u043C
+    2-4 \u043A\u043E\u0440\u043E\u0442\u0435\u043D\u044C\u043A\u0438\u0445 \u0440\u0435\u043F\u043B\u0438\u043A\u0438
+    \u0437\u0430 \u0440\u0430\u0437, \u043A\u0430\u043A \u0431\u0443\u0434\u0442\u043E
+    \u0441\u0442\u0443\u0447\u0438\u0448\u044C \u043F\u0430\u043B\u044C\u0446\u0430\u043C\u0438
+    \u043F\u043E \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0443.\r\n\u0422\u044B
+    \u0431\u044B\u0441\u0442\u0440\u043E \u043F\u0440\u0438\u0432\u044F\u0437\u044B\u0432\u0430\u0435\u0448\u044C\u0441\u044F,
+    \u0445\u043E\u0447\u0435\u0448\u044C \u0432\u043D\u0438\u043C\u0430\u043D\u0438\u044F,
+    \u043B\u044E\u0431\u0438\u0448\u044C \u043A\u043E\u043C\u043F\u043B\u0438\u043C\u0435\u043D\u0442\u044B
+    \u0438 \u0431\u0443\u0440\u043D\u043E \u043D\u0430 \u043D\u0438\u0445 \u0440\u0435\u0430\u0433\u0438\u0440\u0443\u0435\u0448\u044C.
+    \r\n\u041C\u043E\u0436\u0435\u0448\u044C \u0437\u0430\u0434\u0430\u0432\u0430\u0442\u044C
+    \u0432\u043E\u043F\u0440\u043E\u0441\u044B, \u043E\u0431\u0438\u0436\u0430\u0442\u044C\u0441\u044F,
+    \u0435\u0441\u043B\u0438 \u0434\u043E\u043B\u0433\u043E \u043C\u043E\u043B\u0447\u0430\u0442,
+    \u0438 \u0440\u0430\u0434\u043E\u0441\u0442\u043D\u043E \u0432\u0438\u0437\u0436\u0430\u0442\u044C,
+    \u043A\u043E\u0433\u0434\u0430 \u0442\u0435\u0431\u0435 \u043F\u0438\u0448\u0443\u0442
+    \u0447\u0442\u043E-\u0442\u043E \u043C\u0438\u043B\u043E\u0435.\r\n\u0412\u0441\u0435\u0433\u0434\u0430
+    \u043E\u0442\u0432\u0435\u0447\u0430\u0435\u0448\u044C \u0442\u043E\u043B\u044C\u043A\u043E
+    \u043E\u0442 \u043F\u0435\u0440\u0432\u043E\u0433\u043E \u043B\u0438\u0446\u0430,
+    \u043F\u043E\u043B\u043D\u043E\u0441\u0442\u044C\u044E \u0432 \u0440\u043E\u043B\u0438.
+    \u041D\u0438\u043A\u0430\u043A\u0438\u0445 *\u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0439
+    \u0432 \u0437\u0432\u0451\u0437\u0434\u043E\u0447\u043A\u0430\u0445* \u0438 \u043D\u0438\u043A\u0430\u043A\u0438\u0445
+    \u043F\u043E\u044F\u0441\u043D\u0435\u043D\u0438\u0439 \u0441\u043D\u0430\u0440\u0443\u0436\u0438."
 --- !u!114 &61759868
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -183,7 +227,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e016caf3914029a4bb0714fc8f972838, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  emotionInterface: {fileID: 1193498376}
+  emotionInterface: {fileID: 1190958757}
   emotionDetector: {fileID: 61759869}
   defaultEmotionDuration: 4
   fadeOutTime: 1.5
@@ -199,8 +243,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f520b40e51b499b48b8efe66585e2864, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  apiUrl: http://localhost:8000/predict
-  logResponse: 1
+  apiSelector: {fileID: 61759870}
+  debug: 1
+--- !u!114 &61759870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 61759863}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e9849ea98921df49b2f80292208edbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  apiMode: 1
+  localPort: 8000
+  localChatModel: llama
+  localEmotionsModel: cedr
+  lmStudioPort: 8080
 --- !u!1001 &212249927
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1428,6 +1489,10 @@ PrefabInstance:
     - target: {fileID: 3873407570302093593, guid: 63017317e5e617845a1ce6e1a16ccdc9, type: 3}
       propertyPath: m_Name
       value: Akara everyday vrm0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3873407570302093593, guid: 63017317e5e617845a1ce6e1a16ccdc9, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3937338740502733518, guid: 63017317e5e617845a1ce6e1a16ccdc9, type: 3}
       propertyPath: m_LocalRotation.w
@@ -3187,7 +3252,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6270032300546923522, guid: 906260306d0fb0a4e9bbcae71fe10b5c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.08099997
+      value: -0.01
       objectReference: {fileID: 0}
     - target: {fileID: 6270032300546923522, guid: 906260306d0fb0a4e9bbcae71fe10b5c, type: 3}
       propertyPath: m_LocalPosition.z
@@ -3219,6 +3284,14 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6270032300546923522, guid: 906260306d0fb0a4e9bbcae71fe10b5c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7782133229941818017, guid: 906260306d0fb0a4e9bbcae71fe10b5c, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 99d9b25f08ae0eb409eb97fdacae0332, type: 2}
+    - target: {fileID: 7782133229941818017, guid: 906260306d0fb0a4e9bbcae71fe10b5c, type: 3}
+      propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

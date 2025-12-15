@@ -1,113 +1,114 @@
-// EmotionDetector.cs
+п»їusing System;
 using System.Collections;
-using System.Text;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
-using Newtonsoft.Json; // ? Добавь через Package Manager: Newtonsoft Json
-using System.Collections.Generic;
+using Newtonsoft.Json;
 
 [System.Serializable]
-public class PredictRequest
-{
-    public string text;
+public class EmotionsRequest {
+    public string text; public string model; 
 }
 
 [System.Serializable]
-public class EmotionResult
-{
-    public string emotion;
-    public float score;
+public class EmotionResult {
+    public string emotion; public float score;
 }
 
 [System.Serializable]
-public class PredictResponse
+public class EmotionsResponse
 {
     public List<EmotionResult> emotions;
+    public string error;
 }
 
 public class EmotionDetector : MonoBehaviour
 {
-    [Header("API Settings")]
-    public string apiUrl = "http://localhost:8000/predict"; // ? твой FastAPI
+    [SerializeField] private APISelector apiSelector;
+    [SerializeField] private bool debug = true;
 
-    [Header("Debug")]
-    public bool logResponse = true;
-
-    // === Отправить текст и получить эмоцию ===
-    public void DetectEmotion(string text, System.Action<List<EmotionResult>> onSuccess, System.Action<string> onError = null)
+    private void Awake()
     {
-        StartCoroutine(SendRequest(text, onSuccess, onError));
-    }
-
-    private IEnumerator SendRequest(string text, System.Action<List<EmotionResult>> onSuccess, System.Action<string> onError)
-    {
-        var request = new PredictRequest { text = text };
-        string jsonData = JsonConvert.SerializeObject(request);
-
-        using (UnityWebRequest www = new UnityWebRequest(apiUrl, "POST"))
-        {
-            byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonData);
-            www.uploadHandler = new UploadHandlerRaw(bodyRaw);
-            www.downloadHandler = new DownloadHandlerBuffer();
-            www.SetRequestHeader("Content-Type", "application/json");
-
-            if (logResponse)
-                Debug.Log($"[EmotionAPI] Отправляю: {text}");
-
-            yield return www.SendWebRequest();
-
-            if (www.result == UnityWebRequest.Result.Success)
-            {
-                string responseText = www.downloadHandler.text;
-                if (logResponse)
-                    Debug.Log($"[EmotionAPI] Ответ: {responseText}");
-
-                try
-                {
-                    var response = JsonConvert.DeserializeObject<PredictResponse>(responseText);
-                    onSuccess?.Invoke(response.emotions);
-                }
-                catch (System.Exception e)
-                {
-                    Debug.LogError($"[EmotionAPI] Ошибка парсинга JSON: {e.Message}");
-                    onError?.Invoke("JSON parse error");
-                }
-            }
-            else
-            {
-                Debug.LogError($"[EmotionAPI] Ошибка: {www.error}\nОтвет: {www.downloadHandler.text}");
-                onError?.Invoke(www.error);
-            }
+        if (apiSelector == null) { 
+            //apiSelector = FindObjectOfType<APISelector>();
+            apiSelector = FindFirstObjectByType<APISelector>();
         }
     }
 
-    // === Пример использования ===
-    [ContextMenu("Test: Я в ахуе!")]
-    private void TestAngry()
+    public void Detect(string text, Action<List<EmotionResult>> onSuccess, Action<string> onError = null)
     {
-        DetectEmotion("Я в ахуе!", OnEmotionReceived, OnError);
-    }
-
-    [ContextMenu("Test: Я счастлив")]
-    private void TestHappy()
-    {
-        DetectEmotion("Я счастлив", OnEmotionReceived, OnError);
-    }
-
-    private void OnEmotionReceived(List<EmotionResult> emotions)
-    {
-        if (emotions == null || emotions.Count == 0)
+        if (string.IsNullOrWhiteSpace(text))
         {
-            Debug.Log("[EmotionAPI] Нет эмоций");
+            onError?.Invoke("РџСѓСЃС‚РѕР№ С‚РµРєСЃС‚");
             return;
         }
 
-        var top = emotions[0];
-        Debug.Log($"[EmotionAPI] Главная эмоция: {top.emotion} ({top.score:P1})");
+        if (apiSelector == null)
+        {
+            onError?.Invoke("APISelector РЅРµ РЅР°Р№РґРµРЅ");
+            return;
+        }
+
+        StartCoroutine(Send(text, onSuccess, onError));
     }
 
-    private void OnError(string error)
+    private IEnumerator Send(string text, Action<List<EmotionResult>> onSuccess, Action<string> onError)
     {
-        Debug.LogError($"[EmotionAPI] Ошибка: {error}");
+        var request = new EmotionsRequest
+        {
+            text = text,
+            model = apiSelector.EmotionsModel  // РІСЃРµРіРґР° cedr РёР»Рё С‡С‚Рѕ СѓРєР°Р¶РµС€СЊ
+        };
+
+        string json = JsonConvert.SerializeObject(request);
+
+        using var www = new UnityWebRequest(apiSelector.EmotionsUrl, "POST")
+        {
+            uploadHandler = new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(json)),
+            downloadHandler = new DownloadHandlerBuffer()
+        };
+        www.SetRequestHeader("Content-Type", "application/json");
+
+        if (debug) Debug.Log($"[Emotion] в†’ {apiSelector.EmotionsUrl}\n{text}");
+
+        yield return www.SendWebRequest();
+
+        if (www.result != UnityWebRequest.Result.Success)
+        {
+            string err = www.error;
+            Debug.LogError($"[Emotion] РЎРµС‚СЊ: {err}");
+            onError?.Invoke(err);
+            yield break;
+        }
+
+        try
+        {
+            var response = JsonConvert.DeserializeObject<EmotionsResponse>(www.downloadHandler.text);
+
+            if (!string.IsNullOrEmpty(response.error))
+            {
+                onError?.Invoke(response.error);
+                yield break;
+            }
+
+            if (response.emotions == null || response.emotions.Count == 0)
+            {
+                onError?.Invoke("РќРµС‚ СЌРјРѕС†РёР№");
+                yield break;
+            }
+
+            if (debug)
+            {
+                var top = response.emotions[0];
+                Debug.Log($"[Emotion] {top.emotion} вЂ” {top.score:P1}");
+            }
+
+            onSuccess?.Invoke(response.emotions);
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[Emotion] JSON РѕС€РёР±РєР°: {e}\nРћС‚РІРµС‚: {www.downloadHandler.text}");
+            onError?.Invoke("Parse error");
+        }
     }
 }

@@ -10,8 +10,8 @@ public class EmotionVRMController : MonoBehaviour
     public EmotionDetector emotionDetector;
 
     [Header("Настройки")]
-    public float defaultEmotionDuration = 4f;   // сколько держится эмоция
-    public float fadeOutTime = 1.5f;            // плавное затухание
+    public float defaultEmotionDuration = 4f;   
+    public float fadeOutTime = 1.5f;            
 
     private Coroutine currentEmotionCoroutine;
 
@@ -21,10 +21,8 @@ public class EmotionVRMController : MonoBehaviour
         if (!emotionDetector) emotionDetector = GetComponent<EmotionDetector>();
     }
 
-    // ЕДИНСТВЕННЫЙ ПУБЛИЧНЫЙ МЕТОД — вызывается извне
     public void ShowEmotionFromText(string text)
     {
-        // Прерываем предыдущую эмоцию
         if (currentEmotionCoroutine != null)
             StopCoroutine(currentEmotionCoroutine);
 
@@ -35,7 +33,7 @@ public class EmotionVRMController : MonoBehaviour
     {
         var tcs = new System.Threading.Tasks.TaskCompletionSource<List<EmotionResult>>();
 
-        emotionDetector.DetectEmotion(
+        emotionDetector.Detect(
             text,
             emotions => tcs.SetResult(emotions),
             error => tcs.SetException(new Exception(error))
@@ -63,10 +61,8 @@ public class EmotionVRMController : MonoBehaviour
 
         ApplyEmotionSafe(emotionName, intensity);
 
-        // Держим эмоцию N секунд, потом плавно в Neutral
         yield return new WaitForSeconds(defaultEmotionDuration);
 
-        // Плавное затухание
         float timer = 0f;
         float startIntensity = intensity;
         while (timer < fadeOutTime)

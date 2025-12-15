@@ -8,9 +8,6 @@ public class VRMEmotionInterface : MonoBehaviour
 {
     private VRMBlendShapeProxy proxy;
 
-    // ──────────────────────────────────────────────────────────────
-    // [1] Кэшированные BlendShape ключи
-    // ──────────────────────────────────────────────────────────────
     private BlendShapeKey Neutral, Angry, Joy, Fun, Sorrow, Surprised;
     private BlendShapeKey VisemeA, VisemeI, VisemeJ, VisemeE, VisemeO;
     private BlendShapeKey LookUp, LookDown, LookLeft, LookRight;
@@ -19,18 +16,12 @@ public class VRMEmotionInterface : MonoBehaviour
     private BlendShapeKey BlinkL, BlinkR;
     private bool useSingleBlink;
 
-    // ──────────────────────────────────────────────────────────────
-    // [2] Состояние эмоций (target + current)
-    // ──────────────────────────────────────────────────────────────
     private readonly Dictionary<string, float> targetEmotions = new();
     private readonly Dictionary<string, float> currentEmotions = new();
 
     private float targetViseme = 0f;
     private string currentVisemeKey = "";
 
-    // ──────────────────────────────────────────────────────────────
-    // [3] Настройки
-    // ──────────────────────────────────────────────────────────────
     [Header("Скорость переходов")]
     [Range(1f, 30f)] public float emotionLerpSpeed = 12f;
     [Range(1f, 50f)] public float visemeLerpSpeed = 25f;
@@ -43,9 +34,6 @@ public class VRMEmotionInterface : MonoBehaviour
     private float blinkTimer;
     private float blinkProgress;
 
-    // ──────────────────────────────────────────────────────────────
-    // [4] Инициализация
-    // ──────────────────────────────────────────────────────────────
     private void Awake()
     {
         proxy = GetComponent<VRMBlendShapeProxy>();
@@ -63,10 +51,6 @@ public class VRMEmotionInterface : MonoBehaviour
             Debug.LogError("[VRMEmotionInterface] Нет VRMBlendShapeProxy или Avatar!");
             enabled = false;
 
-            //proxy.SetValues(new Dictionary<BlendShapeKey, float> {
-            //    { BlendShapeKey.CreateFromPreset(BlendShapePreset.Joy), 1f},
-            //});
-            
             return false;
         }
         return true;
@@ -131,9 +115,6 @@ public class VRMEmotionInterface : MonoBehaviour
         blinkProgress = 0f;
     }
 
-    // ──────────────────────────────────────────────────────────────
-    // [5] ПУБЛИЧНЫЕ МЕТОДЫ — ИНТЕРФЕЙС ДЛЯ НЕЙРОСЕТИ
-    // ──────────────────────────────────────────────────────────────
 
     /// <summary> Установить эмоцию (0–1). Пример: SetEmotion("Joy", 0.9f) </summary>
     public void SetEmotion(string emotion, float intensity)
@@ -143,7 +124,6 @@ public class VRMEmotionInterface : MonoBehaviour
 
         targetEmotions[emotion] = intensity;
 
-        // Сброс других эмоций (кроме Neutral) — БЕЗОПАСНО
         if (emotion != "Neutral")
         {
             var emotionsToReset = new List<string>(targetEmotions.Keys);
@@ -180,9 +160,6 @@ public class VRMEmotionInterface : MonoBehaviour
         blinkTimer = UnityEngine.Random.Range(blinkIntervalMin, blinkIntervalMax);
     }
 
-    // ──────────────────────────────────────────────────────────────
-    // [6] ОБНОВЛЕНИЕ
-    // ──────────────────────────────────────────────────────────────
     private void Update()
     {
         UpdateEmotions();
@@ -197,10 +174,8 @@ public class VRMEmotionInterface : MonoBehaviour
             string name = kvp.Key;
             float target = kvp.Value;
 
-            // Получаем текущую величину
             currentEmotions[name] = Mathf.Lerp(currentEmotions[name], target, Time.deltaTime * emotionLerpSpeed);
 
-            // Применяем к BlendShape
             var key = name switch
             {
                 "Neutral" => Neutral,
@@ -219,7 +194,6 @@ public class VRMEmotionInterface : MonoBehaviour
 
     private void UpdateVisemes()
     {
-        // Сброс всех висем
         SetImmediate(VisemeA, 0f);
         SetImmediate(VisemeI, 0f);
         SetImmediate(VisemeJ, 0f);
@@ -268,9 +242,6 @@ public class VRMEmotionInterface : MonoBehaviour
         }
     }
 
-    // ──────────────────────────────────────────────────────────────
-    // [7] УТИЛИТЫ
-    // ──────────────────────────────────────────────────────────────
     private BlendShapeKey Get(Dictionary<string, BlendShapeKey> map, string name)
         => map.TryGetValue(name, out var key) ? key : default;
 
@@ -291,9 +262,6 @@ public class VRMEmotionInterface : MonoBehaviour
                   $"  Взгляд: Up, Down, Left, Right");
     }
 
-    // ──────────────────────────────────────────────────────────────
-    // [8] ОТЛАДКА
-    // ──────────────────────────────────────────────────────────────
     private void OnDrawGizmosSelected()
     {
         if (proxy == null) return;
